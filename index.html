@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simulation Futuriste - Prédiction</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* --- STYLE FUTURISTE --- */
+    body {
+      font-family: 'Orbitron', sans-serif;
+      background: radial-gradient(circle at 30% 30%, #040b1a, #000);
+      color: #00f7ff;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 2s ease;
+    }
+
+    h1, h2 {
+      text-align: center;
+      letter-spacing: 2px;
+      color: #00e0ff;
+      text-shadow: 0 0 15px #00f7ff, 0 0 30px #0077ff;
+      animation: glowPulse 2.5s infinite alternate;
+    }
+
+    @keyframes glowPulse {
+      from { text-shadow: 0 0 15px #00f7ff; }
+      to { text-shadow: 0 0 35px #00ffff; }
+    }
+
+    .card {
+      background: rgba(10, 20, 40, 0.9);
+      border: 1px solid rgba(0, 255, 255, 0.3);
+      border-radius: 16px;
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.25), inset 0 0 15px rgba(0,255,255,0.2);
+      padding: 25px;
+      width: 95%;
+      max-width: 950px;
+      margin-bottom: 25px;
+      backdrop-filter: blur(8px);
+      animation: fadeIn 1.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(30px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: #80faff;
+    }
+
+    input, select, textarea, button {
+      background: rgba(0, 10, 20, 0.8);
+      border: 1px solid rgba(0, 255, 255, 0.4);
+      color: #00f7ff;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      box-shadow: 0 0 15px #00ffff;
+    }
+
+    button {
+      background: linear-gradient(90deg, #00f7ff, #0077ff);
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 20px #00e0ff;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px #00ffff, 0 0 40px #0088ff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: rgba(0, 10, 30, 0.8);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0,255,255,0.2);
+      color: #80faff;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+      text-align: center;
+    }
+
+    th {
+      background: rgba(0, 255, 255, 0.15);
+      color: #00ffff;
+      text-shadow: 0 0 5px #00ffff;
+    }
+
+    tr:hover {
+      background: rgba(0, 255, 255, 0.05);
+      transition: 0.2s;
+    }
+
+    tfoot td {
+      background: rgba(0, 255, 255, 0.1);
+      color: #00ffff;
+      font-weight: bold;
+    }
+
+    .info {
+      background: rgba(0, 20, 40, 0.7);
+      border: 1px solid rgba(0, 255, 255, 0.3);
+      padding: 15px;
+      border-radius: 12px;
+      color: #80faff;
+      font-size: 0.9rem;
+    }
+
+    ul { padding-left: 18px; }
+
+    /* Effet néon autour de la page */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(45deg, #00ffff33, #0077ff33, #00ffff33);
+      background-size: 400% 400%;
+      animation: neonMove 10s infinite alternate;
+      z-index: -1;
+    }
+
+    @keyframes neonMove {
+      0% {background-position: 0 0;}
+      100% {background-position: 100% 100%;}
+    }
+
+    /* Effet clignotement pour notification visuelle */
+    .flash {
+      animation: flashBg 0.8s ease-in-out 3;
+    }
+
+    @keyframes flashBg {
+      0%,100% {background-color: rgba(0,0,0,1);}
+      50% {background-color: rgba(0,255,255,0.2);}
+    }
+
+    @media (max-width: 600px) {
+      body {padding: 15px;}
+      h1 {font-size: 1.3rem;}
+      button {font-size: 0.9rem;}
+    }
+  </style>
+</head>
+<body>
+
+  <h1>⚡ Système de Prédiction Futuriste ⚡</h1>
+
+  <div class="card">
+    <form id="formulaire">
+      <div>
+        <label>💰 Montant de départ (CFA)</label>
+        <input type="number" id="montant" placeholder="Ex: 2000" required min="1">
+      </div>
+
+      <div>
+        <label>🎯 Pourcentage de mise</label>
+        <select id="pourcentage">
+          <option value="5">5%</option>
+          <option value="10">10%</option>
+          <option value="20">20%</option>
+          <option value="30">30%</option>
+          <option value="40">40%</option>
+          <option value="50">50%</option>
+        </select>
+      </div>
+
+      <div>
+        <label>🕒 Heure de départ</label>
+        <input type="time" id="startTime" value="">
+      </div>
+
+      <div>
+        <label>⌚ Secondes</label>
+        <input type="number" id="startSec" min="0" max="59" placeholder="0">
+      </div>
+
+      <div style="grid-column: 1 / -1;">
+        <label>📜 Message de notification</label>
+        <textarea id="letter">C’est l’heure de votre nouvelle prédiction !</textarea>
+      </div>
+
+      <button type="submit">🚀 Lancer Simulation & Notifications</button>
+    </form>
+  </div>
+
+  <div class="card" id="resultats" style="display:none;">
+    <h2>📊 Résultats de la Simulation</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tour</th>
+          <th>Capital avant mise</th>
+          <th>Mise</th>
+          <th>Gain</th>
+          <th>Capital après</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr><td colspan="4">💎 Capital final :</td><td id="capitalFinal"></td></tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="info" id="nextTimes" style="display:none;">
+    <strong>🔔 Prochaines notifications (toutes les 5 minutes) :</strong>
+    <ul id="listNotifs"></ul>
+  </div>
+
+  <audio id="notifSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+
+  <script>
+    const form = document.getElementById("formulaire");
+    const table = document.querySelector("#resultats");
+    const tbody = table.querySelector("tbody");
+    const capitalFinal = document.getElementById("capitalFinal");
+    const nextTimes = document.getElementById("nextTimes");
+    const listNotifs = document.getElementById("listNotifs");
+    const notifSound = document.getElementById("notifSound");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      let montant = parseFloat(document.getElementById("montant").value);
+      const pourcentage = parseFloat(document.getElementById("pourcentage").value);
+      const cout = 2;
+      tbody.innerHTML = "";
+
+      // --- Simulation de 10 tours ---
+      for (let i = 1; i <= 10; i++) {
+        const capitalAvant = montant;
+        const mise = (capitalAvant * pourcentage) / 100;
+        const gain = mise * 2;
+        montant = capitalAvant - cout + gain;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${i}</td>
+          <td>${capitalAvant.toFixed(2)} CFA</td>
+          <td>${mise.toFixed(2)} CFA</td>
+          <td>${gain.toFixed(2)} CFA</td>
+          <td>${montant.toFixed(2)} CFA</td>`;
+        tbody.appendChild(row);
+      }
+
+      capitalFinal.textContent = montant.toFixed(2) + " CFA";
+      table.style.display = "block";
+
+      // --- Gestion des notifications toutes les 5 min ---
+      const message = document.getElementById("letter").value || "C’est l’heure de jouer !";
+      const time = document.getElementById("startTime").value;
+      const sec = parseInt(document.getElementById("startSec").value) || 0;
+
+      let start = new Date();
+      if (time) {
+        const [h, m] = time.split(":");
+        start.setHours(h, m, sec, 0);
+      } else {
+        start.setMinutes(0, sec, 0);
+      }
+
+      const now = new Date();
+      while (start < now) start.setMinutes(start.getMinutes() + 5);
+      listNotifs.innerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const li = document.createElement("li");
+        li.textContent = start.toLocaleTimeString();
+        listNotifs.appendChild(li);
+        start.setMinutes(start.getMinutes() + 5);
+      }
+      nextTimes.style.display = "block";
+
+      if ("Notification" in window) {
+        Notification.requestPermission().then(p => {
+          if (p === "granted") {
+            setInterval(() => {
+              new Notification("🔮 Prédiction Futuriste", { body: message });
+              notifSound.play();
+              document.body.classList.add("flash");
+              setTimeout(() => document.body.classList.remove("flash"), 1500);
+            }, 5 * 60 * 1000);
+          }
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
